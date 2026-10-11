@@ -4,6 +4,7 @@
 		registerBlockType = wp.blocks.registerBlockType,
 		SelectControl = wp.components.SelectControl,
 		TextControl = wp.components.TextControl,
+		PanelBody = wp.components.PanelBody,
 		InspectorControls = wp.blockEditor.InspectorControls;
 
 	registerBlockType('mf/bankidlogin',
@@ -65,30 +66,34 @@
 				[
 					el(
 						InspectorControls,
-						'div',
+						{key: 'inspector'},
 						el(
-							TextControl,
-							{
-								label: script_bankid_block_wp.bankid_return_url_label,
-								type: 'url',
-								value: props.attributes.bankid_return_url,
-								onChange: function(value)
+							PanelBody,
+							{title: script_bankid_block_wp.block_title, initialOpen: true},
+							el(
+								TextControl,
 								{
-									props.setAttributes({bankid_return_url: value});
+									label: script_bankid_block_wp.bankid_return_url_label,
+									type: 'url',
+									value: props.attributes.bankid_return_url,
+									onChange: function(value)
+									{
+										props.setAttributes({bankid_return_url: value});
+									}
 								}
-							}
-						),
-						el(
-							SelectControl,
-							{
-								label: script_bankid_block_wp.bankid_return_ssn_label,
-								value: props.attributes.bankid_return_ssn,
-								options: convert_php_array_to_block_js(script_bankid_block_wp.yes_no_for_select),
-								onChange: function(value)
+							),
+							el(
+								SelectControl,
 								{
-									props.setAttributes({bankid_return_ssn: value});
+									label: script_bankid_block_wp.bankid_return_ssn_label,
+									value: props.attributes.bankid_return_ssn,
+									options: convert_php_array_to_block_js(script_bankid_block_wp.yes_no_for_select),
+									onChange: function(value)
+									{
+										props.setAttributes({bankid_return_ssn: value});
+									}
 								}
-							}
+							)
 						)
 					),
 					el(
@@ -159,18 +164,22 @@
 				[
 					el(
 						InspectorControls,
-						'div',
+						{key: 'inspector'},
 						el(
-							TextControl,
-							{
-								label: script_bankid_block_wp.bankid_return_url_label,
-								type: 'url',
-								value: props.attributes.bankid_return_url,
-								onChange: function(value)
+							PanelBody,
+							{title: script_bankid_block_wp.block_title_sign, initialOpen: true},
+							el(
+								TextControl,
 								{
-									props.setAttributes({bankid_return_url: value});
+									label: script_bankid_block_wp.bankid_return_url_label,
+									type: 'url',
+									value: props.attributes.bankid_return_url,
+									onChange: function(value)
+									{
+										props.setAttributes({bankid_return_url: value});
+									}
 								}
-							}
+							)
 						)
 					),
 					el(
