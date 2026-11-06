@@ -211,7 +211,7 @@ class mf_bank_id
 		$out = "<div".parse_block_attributes(array('class' => "widget login_form", 'attributes' => $attributes)).">
 			<div id='loginform'>"
 				.$this->sign_form(array('validation_type' => 'address', 'return_url' => $attributes['bankid_return_url'], 'print' => false))
-			."</form>
+			."</div>
 		</div>";
 
 		return $out;
@@ -843,24 +843,25 @@ class mf_bank_id
 		return $out;
 	}
 
-	function generate_cookie_value($out)
+	function generate_cookie_value($ssn, $post_id)
 	{
-		if($out != '')
-		{
-			$out = hash('sha256', $out);
-		}
+		$hash = ($ssn != '' ? hash('sha256', $ssn) : '');
 
-		$out .= "_".hash_hmac('sha256', $out, COOKIEHASH);
-
-		return $out;
+		return $hash."_".hash_hmac('sha256', $hash."|".(int)$post_id, AUTH_KEY);
 	}
 
 	function login_address($data)
 	{
 		$cookie_name = $this->meta_prefix.'address_ssn_'.md5(COOKIEHASH).'_'.$data['post_id'];
-		$cookie_value = $this->generate_cookie_value($data['ssn']);
+		$cookie_value = $this->generate_cookie_value($data['ssn'], $data['post_id']);
 
-		setcookie($cookie_name, $cookie_value, strtotime("+1 week"), COOKIEPATH);
+		setcookie($cookie_name, $cookie_value, array(
+			'expires' => strtotime("+1 week"),
+			'path' => COOKIEPATH,
+			'secure' => is_ssl(),
+			'httponly' => true,
+			'samesite' => 'Lax',
+		));
 
 		return true;
 	}
@@ -875,33 +876,33 @@ class mf_bank_id
 			$this->meta_prefix.'validation_type' => $data['validation_type'],
 		);
 
-		if(isset($data['response']))
+		if(isset($data['response']->completionData))
 		{
-			//$response->completionData->user->name, $response->completionData->user->givenName, $response->completionData->user->surname, $response->completionData->device->ipAddress, $response->completionData->signature, $response->completionData->ocspResponse
+			$completion = $data['response']->completionData;
 
-			if(isset($data['reponse']['completionData']['user']['name']))
+			if(isset($completion->user->name))
 			{
-				$arr_meta_input[$this->meta_prefix.'first_name'] = $data['reponse']['completionData']['user']['name'];
+				$arr_meta_input[$this->meta_prefix.'first_name'] = $completion->user->name;
 			}
 
-			if(isset($data['reponse']['completionData']['user']['surname']))
+			if(isset($completion->user->surname))
 			{
-				$arr_meta_input[$this->meta_prefix.'last_name'] = $data['reponse']['completionData']['user']['surname'];
+				$arr_meta_input[$this->meta_prefix.'last_name'] = $completion->user->surname;
 			}
 
-			if(isset($data['reponse']['completionData']['device']['ipAddress']))
+			if(isset($completion->device->ipAddress))
 			{
-				$arr_meta_input[$this->meta_prefix.'ip_address'] = $data['reponse']['completionData']['device']['ipAddress'];
+				$arr_meta_input[$this->meta_prefix.'ip_address'] = $completion->device->ipAddress;
 			}
 
-			if(isset($data['reponse']['completionData']['signature']))
+			if(isset($completion->signature))
 			{
-				$arr_meta_input[$this->meta_prefix.'signature'] = $data['reponse']['completionData']['signature'];
+				$arr_meta_input[$this->meta_prefix.'signature'] = $completion->signature;
 			}
 
-			if(isset($data['reponse']['completionData']['user']['name']))
+			if(isset($completion->ocspResponse))
 			{
-				$arr_meta_input[$this->meta_prefix.'ocspResponse'] = $data['reponse']['completionData']['ocspResponse'];
+				$arr_meta_input[$this->meta_prefix.'ocspResponse'] = $completion->ocspResponse;
 			}
 		}
 
@@ -1293,15 +1294,18 @@ class mf_bank_id
 
 		$cookie_name = $this->meta_prefix.'address_ssn_'.md5(COOKIEHASH).'_'.$data['post_id'];
 
-		if(isset($_COOKIE[$cookie_name]))
+		if(isset($_COOKIE[$cookie_name]) && is_string($_COOKIE[$cookie_name]))
 		{
-			$out_temp = $_COOKIE[$cookie_name];
+			$parts = explode("_", $_COOKIE[$cookie_name]);
 
-			list($hash, $hmac) = explode("_", $out_temp);
-
-			if($hmac == hash_hmac('sha256', $hash, COOKIEHASH))
+			if(count($parts) == 2)
 			{
-				$out = $out_temp;
+				list($hash, $hmac) = $parts;
+
+				if(hash_equals(hash_hmac('sha256', $hash."|".(int)$data['post_id'], AUTH_KEY), $hmac))
+				{
+					$out = $_COOKIE[$cookie_name];
+				}
 			}
 		}
 
