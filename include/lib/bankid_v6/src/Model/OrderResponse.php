@@ -14,11 +14,11 @@ class OrderResponse extends AbstractResponseModel
 {
 	// This will make the login crash
 	/*var $orderRef;
-	var $autoStartToken;
-	var $qrStartToken;
-	var $qrStartSecret;
-	var $orderRef;
-	var $status;
-	var $hintCode;
-	var $completionData;*/
+	public $autoStartToken;
+	public $qrStartToken;
+	public $qrStartSecret;
+	public $orderRef;
+	public $status;
+	public $hintCode;
+	public $completionData;*/
 }

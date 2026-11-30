@@ -2,9 +2,9 @@
 
 class mf_bank_id
 {
-	var $post_type = __CLASS__;
-	var $meta_prefix;
-	var $user_login;
+	public $post_type = __CLASS__;
+	public $meta_prefix;
+	public $user_login;
 
 	function __construct()
 	{
