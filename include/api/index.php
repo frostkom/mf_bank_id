@@ -2,8 +2,6 @@
 
 if(!defined('ABSPATH'))
 {
-	header("Content-Type: application/json");
-
 	$folder = str_replace("/wp-content/plugins/mf_bank_id/include/api", "/", dirname(__FILE__));
 
 	require_once($folder."wp-load.php");
@@ -335,5 +333,4 @@ switch($action)
 
 session_write_close();
 
-echo json_encode($json_output);
-exit;
+wp_send_json($json_output);
